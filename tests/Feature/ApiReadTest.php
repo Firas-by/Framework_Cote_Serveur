@@ -2,6 +2,7 @@
 
 use App\Models\Category;
 use App\Models\Post;
+use App\Models\Tag;
 
 it('lists only published posts with the resource shape', function () {
     Post::factory()->published()->count(2)->create();
@@ -52,4 +53,41 @@ it('returns a JSON 404 for an unknown category', function () {
     $this->getJson('/api/categories/999')
         ->assertNotFound()
         ->assertJsonStructure(['message']);
+});
+
+it('lists the tags with their published post count', function () {
+    $tag = Tag::factory()->create();
+    $published = Post::factory()->published()->count(2)->create();
+    $draft = Post::factory()->create();
+    $tag->posts()->attach($published->pluck('id')->push($draft->id));
+
+    $this->getJson('/api/tags')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.slug', $tag->slug)
+        ->assertJsonPath('data.0.posts_count', 2);
+});
+
+it('returns a JSON 404 for an unknown tag', function () {
+    $this->getJson('/api/tags/999')
+        ->assertNotFound()
+        ->assertJsonStructure(['message']);
+});
+
+it('filters the posts by tag slug', function () {
+    $tag = Tag::factory()->create();
+    $tagged = Post::factory()->published()->create(['title' => 'Avec le tag']);
+    $tagged->tags()->attach($tag);
+    Post::factory()->published()->create(['title' => 'Sans le tag']);
+
+    $this->getJson('/api/posts?tag='.$tag->slug)
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.title', 'Avec le tag');
+});
+
+it('rejects an unknown tag slug in French', function () {
+    $this->getJson('/api/posts?tag=inexistant')
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['tag']);
 });

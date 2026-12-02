@@ -6,13 +6,14 @@ Auteur : Firas ben yacoub, groupe MDW32.
 
 Mini-CMS évoluera au fil du semestre vers une petite plateforme de publication : pages publiques, back-office authentifié, API JSON et tests Pest. Chaque session se termine par un tag Git (`lab-01`, `lab-01b`, puis un tag par session).
 
-## État actuel (tag lab-08)
+## État actuel (tag lab-08b)
 
+- `GET /api/tags` et `GET /api/tags/{tag}`, avec le nombre d'articles publiés de chaque tag (`TagResource`, `Api\TagController`).
 - `GET /api/categories` et `GET /api/categories/{category}`, avec le nombre d'articles publiés de chaque catégorie.
 - `GET /api/posts?category=<slug>&tag=<slug>` : filtres par catégorie et par tag, validés par `IndexPostRequest`.
 - Authentification par jetons Sanctum (`POST /api/login`, `POST /api/logout`, `GET /api/user`).
 - Écritures API protégées (`POST /api/posts`, `PUT /api/posts/{post}`, `DELETE /api/posts/{post}`) avec `PostPolicy`.
-- Tests Pest : `ApiReadTest` (5 tests) et `ApiWriteTest` (8 tests).
+- Tests Pest : `ApiReadTest` (9 tests) et `ApiWriteTest` (8 tests).
 
 ## Données de démonstration
 
@@ -59,6 +60,8 @@ Après un clone, reconstruire la base avec `php artisan migrate:fresh --seed`. A
 | GET | `/api/posts/{post}` | `api.posts.show` | `Api\PostController@show` |
 | GET | `/api/categories` | `api.categories.index` | `Api\CategoryController@index` |
 | GET | `/api/categories/{category}` | `api.categories.show` | `Api\CategoryController@show` |
+| GET | `/api/tags` | `api.tags.index` | `Api\TagController@index` |
+| GET | `/api/tags/{tag}` | `api.tags.show` | `Api\TagController@show` |
 | POST | `/api/login` | `api.login` | `Api\AuthController@login` |
 | POST | `/api/logout` | `api.logout` | `Api\AuthController@logout` |
 | POST | `/api/posts` | `api.posts.store` | `Api\PostController@store` |
