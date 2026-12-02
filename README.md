@@ -6,13 +6,13 @@ Auteur : Firas ben yacoub, groupe MDW32.
 
 Mini-CMS évoluera au fil du semestre vers une petite plateforme de publication : pages publiques, back-office authentifié, API JSON et tests Pest. Chaque session se termine par un tag Git (`lab-01`, `lab-01b`, puis un tag par session).
 
-## État actuel (tag lab-07)
+## État actuel (tag lab-08)
 
-- API JSON en lecture seule, installée avec `php artisan install:api` (Sanctum installé ; les jetons arrivent en session 14).
-- `GET /api/posts` : articles publiés, paginés (`?per_page=` de 1 à 50, 5 par défaut), avec auteur et catégorie.
-- `GET /api/posts/{post}` : un article publié ; un brouillon renvoie 403 et un numéro inconnu 404, en JSON.
-- Réponses mises en forme par `PostResource` et `CategoryResource` : ni e-mail ni rôle des auteurs, dates ISO 8601.
-- Testée avec Postman et `curl.exe -H "Accept: application/json"`.
+- `GET /api/categories` et `GET /api/categories/{category}`, avec le nombre d'articles publiés de chaque catégorie.
+- `GET /api/posts?category=<slug>&tag=<slug>` : filtres par catégorie et par tag, validés par `IndexPostRequest`.
+- Authentification par jetons Sanctum (`POST /api/login`, `POST /api/logout`, `GET /api/user`).
+- Écritures API protégées (`POST /api/posts`, `PUT /api/posts/{post}`, `DELETE /api/posts/{post}`) avec `PostPolicy`.
+- Tests Pest : `ApiReadTest` (5 tests) et `ApiWriteTest` (8 tests).
 
 ## Données de démonstration
 
@@ -57,6 +57,13 @@ Après un clone, reconstruire la base avec `php artisan migrate:fresh --seed`. A
 | PATCH | `/admin/utilisateurs/{user}/role` | `admin.users.role` | `Admin\UserController@toggleRole` |
 | GET | `/api/posts` | `api.posts.index` | `Api\PostController@index` |
 | GET | `/api/posts/{post}` | `api.posts.show` | `Api\PostController@show` |
+| GET | `/api/categories` | `api.categories.index` | `Api\CategoryController@index` |
+| GET | `/api/categories/{category}` | `api.categories.show` | `Api\CategoryController@show` |
+| POST | `/api/login` | `api.login` | `Api\AuthController@login` |
+| POST | `/api/logout` | `api.logout` | `Api\AuthController@logout` |
+| POST | `/api/posts` | `api.posts.store` | `Api\PostController@store` |
+| PUT | `/api/posts/{post}` | `api.posts.update` | `Api\PostController@update` |
+| DELETE | `/api/posts/{post}` | `api.posts.destroy` | `Api\PostController@destroy` |
 
 ## Prérequis
 
